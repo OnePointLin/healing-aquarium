@@ -173,6 +173,9 @@
   /* ===== v2 ===== */
   #top{align-items:flex-start}
   .lcol{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  .lrow{display:flex;gap:6px}
+  #sndBtn{height:32px;width:38px;padding:0;justify-content:center}
+  #sndBtn:active{transform:translateY(2px)}
   #lvPill{height:32px;padding:0 12px 0 11px;gap:7px;font-size:14px}
   #lvPill .lvn{color:#8a6fc9}
   .xpbar{width:54px;height:8px;border-radius:5px;background:#efe6f6;overflow:hidden;display:block}
@@ -236,7 +239,7 @@
       </svg>
       <span id="money">0</span>
     </div>
-    <button class="pill" id="lvPill"><span class="lvn">Lv <span id="lvNum">1</span></span><span class="xpbar"><i id="xpFill"></i></span></button>
+    <div class="lrow"><button class="pill" id="lvPill"><span class="lvn">Lv <span id="lvNum">1</span></span><span class="xpbar"><i id="xpFill"></i></span></button><button class="pill" id="sndBtn" aria-label="聲音"></button></div>
   </div>
   <div class="tbtns">
     <button class="tbtn" id="tankBtn">魚缸 <small id="cnt">1/8</small></button>
@@ -252,7 +255,7 @@
   <h1>療癒水族箱</h1>
   <p>養一缸慢慢長大的小魚</p>
   <button class="mbtn" id="startBtn">開始養魚</button>
-  <div id="ver">v2026.12.08 08:26</div>
+  <div id="ver">v2026.12.08 19:43</div>
 </div>
 
 <!-- shop -->
@@ -291,6 +294,15 @@
     <h3>歡迎回來</h3>
     <div class="desc" id="backD" style="margin-bottom:4px"></div>
     <div class="btnrow"><button class="mbtn" data-close>收下</button></div>
+  </div>
+</div>
+
+<!-- sound -->
+<div class="modal" id="sndModal">
+  <div class="panel" style="max-width:300px">
+    <h3>聲音</h3>
+    <div id="sndList" style="margin-top:10px"></div>
+    <div class="btnrow"><button class="mbtn ghost" data-close>關閉</button></div>
   </div>
 </div>
 
@@ -815,8 +827,8 @@ function drawMermaid(g,s,L,t,o){
   g.strokeStyle='rgba(255,255,255,.55)'; g.lineWidth=Math.max(1,L*.012);
   for(let i=0;i<4;i++){ g.beginPath(); g.arc(-L*.05-i*L*.08,L*.0+w*i/4,L*.035,Math.PI*.6,Math.PI*1.4); g.stroke(); }
   g.fillStyle=s.fin; g.globalAlpha=.9;
-  g.beginPath(); g.ellipse(-L*.5,-L*.05+w,L*.1,L*.04,-.55,0,Math.PI*2); g.fill();
-  g.beginPath(); g.ellipse(-L*.5,L*.09+w,L*.1,L*.04,.55,0,Math.PI*2); g.fill();
+  g.beginPath(); g.ellipse(-L*.505,-L*.045+w,L*.11,L*.042,.6,0,Math.PI*2); g.fill();
+  g.beginPath(); g.ellipse(-L*.505,L*.07+w,L*.11,L*.042,-.6,0,Math.PI*2); g.fill();
   g.globalAlpha=1;
   // body + top
   g.fillStyle='#ffe6d6'; rr(g,L*.05,-L*.07,L*.18,L*.13,L*.06); g.fill();
@@ -1338,14 +1350,14 @@ function eat(f,p,mx,my){
   f.hunger=Math.min(100,f.hunger+fd.h);
   f.xp+=fd.xp;
   f.heart=1.2;
-  gainXp(fd.pxp);
+  gainXp(fd.pxp); SFX.eat();
   for(let i=0;i<3;i++) bubbles.push({x:mx,y:my,r:1.5+Math.random()*2,vy:25+Math.random()*15,ph:Math.random()*6});
   parts.push({type:'heart',x:f.x,y:f.y-f.L*.45,vx:0,vy:-18,life:0,max:1.1});
   const st=stageOf(f);
   if(st>f.stage){
     f.stage=st;
     burst(f.x,f.y,'#fff6c8',16);
-    toast(`${SP[f.sp].name}長成${STAGE_NAME[st]}了`);
+    toast(`${SP[f.sp].name}長成${STAGE_NAME[st]}了`); SFX.grow();
     gainXp(5*(SP_ORDER.indexOf(f.sp)+1));
     if(f.sp==='king'&&st===3&&!S.kingDone){
       const d=new Date();
@@ -1375,7 +1387,7 @@ function startFairy(){
   const fromRight=Math.random()<.5;
   fairy={x:fromRight?camX+W+50:camX-50, y:topBound+(sandTop-topBound)*(.25+Math.random()*.15), dir:fromRight?-1:1,
     tx:camX+W*(.35+Math.random()*.3), phase:'in', t:0, drops:[]};
-  toast('小精靈來了，魚兒們好開心');
+  toast('小精靈來了，魚兒們好開心'); SFX.fairy();
 }
 function updateFairy(dt){
   const F=fairy; F.t+=dt;
@@ -1632,7 +1644,7 @@ function drawThought(f){
 /* ================= 互動 ================= */
 function pickCoin(k,byShrimp){
   if(k.got) return;
-  k.got=true;
+  k.got=true; SFX.coin(k.v,byShrimp);
   S.money+=k.v; S.total+=k.v;
   floats.push({x:k.x,y:k.y-10,text:'+'+k.v,life:0});
   burst(k.x,k.y,'#fff3b0',byShrimp?4:6);
@@ -1682,8 +1694,8 @@ cv.addEventListener('wheel',e=>{ if(e.ctrlKey||!running) return; e.preventDefaul
 function dropFood(x,y){
   if(pellets.length>=40){ toast('水裡的飼料夠多了'); return; }
   const fd=FEED[S.sel];
-  if(S.money<fd.price){ toast('錢幣不夠，撿撿地上的錢幣吧'); return; }
-  S.money-=fd.price; refreshTop();
+  if(S.money<fd.price){ SFX.no(); toast('錢幣不夠，撿撿地上的錢幣吧'); return; }
+  S.money-=fd.price; refreshTop(); SFX.drop();
   pellets.push({x,y,tier:S.sel,vy:22+S.sel*3,restY:floorY-3-Math.random()*7,life:0,ph:Math.random()*6});
   parts.push({type:'ring',x,y,vx:0,vy:0,life:0,max:.45});
 }
@@ -1844,7 +1856,7 @@ function buyFish(sp){
   if(s.lv>level()){ toast(`水族箱 Lv ${s.lv} 才能養${s.name}`); return; }
   if(fishes.length>=tankCap(level())){ toast('魚缸滿了，升級水族箱或讓魚去旅行'); return; }
   const price=fishPrice(sp);
-  if(S.money<price){ toast('錢幣還不夠喔'); return; }
+  if(S.money<price){ SFX.no(); toast('錢幣還不夠喔'); return; }
   S.money-=price;
   const f=makeFish({id:S.nid++,sp,xp:0,hunger:70},true);
   fishes.push(f); fitWorld();
@@ -1852,45 +1864,45 @@ function buyFish(sp){
   burst(f.x,f.y+20,'#ffffff',12);
   gainXp(3+SP_ORDER.indexOf(sp)*2);
   save(); refreshTop(); closeModal('shopModal');
-  toast(`歡迎${s.name}加入水族箱`);
+  toast(`歡迎${s.name}加入水族箱`); SFX.buy();
 }
 function buyShrimp(){
   const n=S.shrimp.length, max=shrimpMax(level());
   if(n>=max||n>=SHRIMP_COST.length){ toast('現在不能再養蝦子了'); return; }
   const cost=SHRIMP_COST[n];
-  if(S.money<cost){ toast('錢幣還不夠喔'); return; }
+  if(S.money<cost){ SFX.no(); toast('錢幣還不夠喔'); return; }
   S.money-=cost;
   const c=n%SHRIMP_COL.length;
   S.shrimp.push(c); shrimps.push(makeShrimp(c,true));
   gainXp(10+n*5);
   save(); refreshTop(); closeModal('shopModal');
-  toast('小蝦子來幫忙撿錢了');
+  toast('小蝦子來幫忙撿錢了'); SFX.buy();
 }
 function storeDecor(id){
   const d=DECOR_BY[id]; if(!d||!S.decor.includes(id)) return;
   const p=decorPos(d);
   burst(p.x,p.y-d.h/2,'#ffffff',12);
   S.decor=S.decor.filter(x=>x!==id); S.decorBag.push(id);
-  save(); renderShop(); toast(`${d.n}收起來了，隨時可以再擺出來`);
+  save(); renderShop(); toast(`${d.n}收起來了，隨時可以再擺出來`); SFX.store();
 }
 function placeDecor(id){
   const d=DECOR_BY[id]; if(!d||!S.decorBag.includes(id)) return;
   S.decorBag=S.decorBag.filter(x=>x!==id); S.decor.push(id);
   const p=decorPos(d);
   burst(p.x,p.y-d.h/2,'#fff3b0',16);
-  save(); renderShop(); toast(`${d.n}擺出來了，美麗度 +${d.b}%`);
+  save(); renderShop(); toast(`${d.n}擺出來了，美麗度 +${d.b}%`); SFX.place();
 }
 function buyDecor(id){
   const d=DECOR_BY[id];
   if(!d||S.decor.includes(id)||S.decorBag.includes(id)) return;
   if(d.lv>level()){ toast(`水族箱 Lv ${d.lv} 才能擺${d.n}`); return; }
-  if(S.money<d.price){ toast('錢幣還不夠喔'); return; }
+  if(S.money<d.price){ SFX.no(); toast('錢幣還不夠喔'); return; }
   S.money-=d.price; S.decor.push(id);
   const p=decorPos(d);
   burst(p.x,p.y-d.h/2,'#fff3b0',18); burst(p.x,p.y-d.h/2,'#ffd0e4',10);
   gainXp(d.xpv);
   save(); refreshTop(); closeModal('shopModal');
-  toast(`${d.n}擺好了，美麗度 +${d.b}%`);
+  toast(`${d.n}擺好了，美麗度 +${d.b}%`); SFX.buy();
 }
 
 /* ================= 魚缸 ================= */
@@ -1916,7 +1928,7 @@ function renderTank(){
       fishes=fishes.filter(x=>x!==f); fitWorld();
       burst(f.x,f.y,'#ffffff',10);
       save(); refreshTop(); renderTank();
-      toast(`${s.name}出發去旅行了，一路順風`);
+      toast(`${s.name}出發去旅行了，一路順風`); SFX.travel();
     });
     list.appendChild(r);
   });
@@ -1930,7 +1942,7 @@ function showKing(){
   g.clearRect(0,0,k.width,k.height);
   g.save(); g.translate(k.width*.6,k.height*.54); drawFish(g,SP.king,210,1.2,{ph:0}); g.restore();
   sparkle(g,60,60,14,'#ffd36a'); sparkle(g,420,80,10,'#ff9fbe'); sparkle(g,400,250,12,'#b9a0ff');
-  openModal('kingModal');
+  openModal('kingModal'); SFX.king();
 }
 
 /* ================= 等級 / 證書 ================= */
@@ -1958,7 +1970,7 @@ function unlocksBetween(a,b){
 }
 let certAfterLv=false;
 function levelUp(a,b){
-  $('lvBig').textContent='Lv '+b;
+  $('lvBig').textContent='Lv '+b; SFX.level();
   const u=unlocksBetween(a,b);
   $('lvUnl').innerHTML=u.out.map(([src,n])=>`<div><img src="${src}" alt="">${n}</div>`).join('');
   $('lvUnl').style.display=u.out.length?'flex':'none';
@@ -2041,6 +2053,116 @@ $('startBtn').addEventListener('click',()=>{
   if(backMsg){ $('backD').innerHTML=backMsg; openModal('backModal'); }
   else if(!isReturning) setTimeout(()=>toast('點水裡放飼料，點錢幣撿起來'),600);
 });
+
+/* ================= 聲音 ================= */
+const SND_KEY='rg_aquarium_snd';
+let SND={music:true,sfx:true};
+try{ const d=JSON.parse(localStorage.getItem(SND_KEY)); if(d) SND={music:d.music!==false,sfx:d.sfx!==false}; }catch(e){}
+function saveSnd(){ try{ localStorage.setItem(SND_KEY,JSON.stringify(SND)); }catch(e){} }
+let AC=null, master=null, musG=null, sfxG=null, verb=null, noiseBuf=null, musTimer=null, musStep=0, musNext=0;
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function ac(){
+  if(AC) return AC;
+  const C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+  AC=new C();
+  master=AC.createGain(); master.gain.value=.9; master.connect(AC.destination);
+  // 簡單的水下殘響
+  verb=AC.createConvolver();
+  const len=AC.sampleRate*2.2, ir=AC.createBuffer(2,len,AC.sampleRate);
+  for(let ch=0;ch<2;ch++){ const d=ir.getChannelData(ch); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3); }
+  verb.buffer=ir;
+  const vg=AC.createGain(); vg.gain.value=.32; verb.connect(vg); vg.connect(master);
+  musG=AC.createGain(); musG.gain.value=SND.music?.5:0; musG.connect(master); musG.connect(verb);
+  sfxG=AC.createGain(); sfxG.gain.value=SND.sfx?.8:0; sfxG.connect(master); sfxG.connect(verb);
+  noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
+  const nd=noiseBuf.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
+  return AC;
+}
+function tone(dst,f,t,dur,vol,type,f2){
+  const o=AC.createOscillator(), g=AC.createGain();
+  o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+  if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01); g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  o.connect(g); g.connect(dst); o.start(t); o.stop(t+dur+.05);
+}
+function pad(dst,f,t,dur,vol){
+  const o=AC.createOscillator(), g=AC.createGain(), lp=AC.createBiquadFilter();
+  o.type='triangle'; o.frequency.value=f; lp.type='lowpass'; lp.frequency.value=900;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+dur*.35); g.gain.linearRampToValueAtTime(0,t+dur);
+  o.connect(lp); lp.connect(g); g.connect(dst); o.start(t); o.stop(t+dur+.05);
+}
+function bubbleSnd(dst,t,vol,base){
+  const f=(base||500)+Math.random()*300;
+  tone(dst,f,t,.12,vol,'sine',f*2.2);
+}
+/* 背景音樂：慢慢的音樂盒 + 豎琴分解和弦 + 柔和長音（F 大調，3/4 拍） */
+const BPM=84, STEP=60/BPM/2, BAR=6, BARS=8, LOOP=BAR*BARS;
+const CH=[[53,[65,69,72,76]],[52,[64,67,71,74]],[50,[62,65,69,72]],[48,[60,64,67,71]],
+          [46,[62,65,70,74]],[45,[60,64,69,72]],[43,[62,65,67,71]],[48,[60,64,67,72]]];
+const MEL=[[0,81],[4,79],[6,77],[10,76],[12,74],[16,76],[18,77],[22,72],[24,74],[27,77],[30,81],[33,79],[36,77],[40,76],[42,74],[44,72]];
+const MELMAP={}; MEL.forEach(([s,m])=>MELMAP[s]=m);
+function mbox(m,t,dur,vol){ tone(musG,mf(m),t,dur,vol,'sine'); tone(musG,mf(m)*2,t,dur*.5,vol*.28,'sine'); tone(musG,mf(m)*3,t,dur*.25,vol*.1,'sine'); }
+function musicStep(i,t){
+  const k=i%LOOP, bar=Math.floor(k/BAR), b=k%BAR, ch=CH[bar];
+  if(b===0){ pad(musG,mf(ch[0]),t,STEP*BAR*1.05,.16); pad(musG,mf(ch[1][0]),t,STEP*BAR*1.05,.06); pad(musG,mf(ch[1][2]),t,STEP*BAR*1.05,.05); }
+  const arp=[0,1,2,3,2,1][b]; tone(musG,mf(ch[1][arp]),t,STEP*3,.07,'triangle');
+  const m=MELMAP[k];
+  if(m!=null){ let n=1; while(n<6&&MELMAP[k+n]==null&&(k+n)<LOOP) n++; mbox(m,t,STEP*n*1.4+.3,.16); }
+  if(Math.random()<.06) bubbleSnd(musG,t+Math.random()*STEP,.05,700);
+}
+function bgmStart(){
+  if(!AC||musTimer||AC.state!=='running') return;
+  musStep=0; musNext=AC.currentTime+.15;
+  musTimer=setInterval(()=>{ if(!AC) return; while(musNext<AC.currentTime+.2){ musicStep(musStep++,musNext); musNext+=STEP; } },40);
+}
+function musicDuck(v,back){ if(!AC||!SND.music) return; const t=AC.currentTime; musG.gain.cancelScheduledValues(t); musG.gain.setValueAtTime(musG.gain.value,t); musG.gain.linearRampToValueAtTime(v,t+.1); musG.gain.linearRampToValueAtTime(.5,t+back); }
+function applySnd(){
+  if(AC){ const t=AC.currentTime; musG.gain.cancelScheduledValues(t); musG.gain.setTargetAtTime(SND.music?.5:0,t,.08); sfxG.gain.setTargetAtTime(SND.sfx?.8:0,t,.03); }
+  $('sndBtn').innerHTML=SPK(SND.music||SND.sfx);
+}
+let lastCoinSnd=0, coinRun=0;
+const SFX={
+  ok(){ return AC&&SND.sfx&&AC.state==='running'; },
+  tap(){ if(!this.ok()) return; const t=AC.currentTime; tone(sfxG,880,t,.07,.12,'sine',1100); },
+  drop(){ if(!this.ok()) return; const t=AC.currentTime; tone(sfxG,1200,t,.09,.12,'sine',420); bubbleSnd(sfxG,t+.05,.06,600); },
+  eat(){ if(!this.ok()) return; const t=AC.currentTime; tone(sfxG,330,t,.12,.2,'sine',760); tone(sfxG,520,t+.06,.1,.08,'sine',900); },
+  coin(v,byShrimp){
+    if(!this.ok()) return; const t=AC.currentTime;
+    if(t-lastCoinSnd<.045) return;
+    coinRun=(t-lastCoinSnd<.4)?Math.min(coinRun+1,7):0; lastCoinSnd=t;
+    const tier=COIN_TIER[v]||0, base=[84,86,88,89,91,93][tier]+[0,2,4,5,7,9,11,12][coinRun]*(byShrimp?0:1), vol=byShrimp?.06:.14;
+    tone(sfxG,mf(base),t,.25,vol,'sine'); tone(sfxG,mf(base+7),t+.05,.3,vol*.7,'sine');
+    if(tier>=3) tone(sfxG,mf(base+12),t+.1,.4,vol*.6,'sine');
+    if(tier>=5) [16,19].forEach((d,i)=>tone(sfxG,mf(base+d),t+.15+i*.05,.45,vol*.5,'sine'));
+  },
+  grow(){ if(!this.ok()) return; const t=AC.currentTime; [72,76,79,84].forEach((m,i)=>tone(sfxG,mf(m),t+i*.07,.35,.1,'sine')); },
+  buy(){ if(!this.ok()) return; const t=AC.currentTime; for(let i=0;i<5;i++) bubbleSnd(sfxG,t+i*.05,.09,400+i*120); [79,84,88].forEach((m,i)=>tone(sfxG,mf(m),t+.1+i*.08,.4,.1,'triangle')); },
+  place(){ if(!this.ok()) return; const t=AC.currentTime; [76,81,85].forEach((m,i)=>tone(sfxG,mf(m),t+i*.06,.35,.09,'sine')); },
+  store(){ if(!this.ok()) return; const t=AC.currentTime; [85,81,76].forEach((m,i)=>tone(sfxG,mf(m),t+i*.06,.3,.08,'sine')); },
+  travel(){ if(!this.ok()) return; const t=AC.currentTime; for(let i=0;i<7;i++) bubbleSnd(sfxG,t+i*.06,.08,350+i*90); tone(sfxG,mf(79),t+.3,.5,.08,'sine'); tone(sfxG,mf(84),t+.42,.6,.08,'sine'); },
+  no(){ if(!this.ok()) return; const t=AC.currentTime; tone(sfxG,300,t,.14,.1,'triangle',220); },
+  level(){ if(!this.ok()) return; musicDuck(.12,2.6); const t=AC.currentTime;
+    [72,76,79,84].forEach((m,i)=>{ tone(sfxG,mf(m),t+i*.11,.5,.12,'triangle'); tone(sfxG,mf(m+12),t+i*.11,.4,.05,'sine'); });
+    [72,76,79,84].forEach(m=>tone(sfxG,mf(m),t+.5,1.4,.06,'sine'));
+    [96,100,103,108].forEach((m,i)=>tone(sfxG,mf(m),t+.6+i*.07,.5,.04,'sine')); },
+  fairy(){ if(!this.ok()) return; const t=AC.currentTime; [84,86,88,91,93,96,98,100].forEach((m,i)=>tone(sfxG,mf(m),t+i*.06,.6,.06,'sine')); },
+  king(){ if(!this.ok()) return; musicDuck(.1,4); const t=AC.currentTime;
+    [[60,64,67],[65,69,72],[67,71,74],[72,76,79,84]].forEach((c,i)=>c.forEach(m=>tone(sfxG,mf(m),t+i*.32,i===3?1.8:.4,.07,'triangle'))); }
+};
+const SPK=on=>`<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9 H8 L13 5 V19 L8 15 H4Z" fill="#c86f8f"/>${on
+  ?'<path d="M16 9 Q18.5 12 16 15 M18.5 6.5 Q22.5 12 18.5 17.5" stroke="#c86f8f" stroke-width="2" fill="none" stroke-linecap="round"/>'
+  :'<path d="M16 9 L21 15 M21 9 L16 15" stroke="#c86f8f" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
+function renderSnd(){
+  $('sndList').innerHTML=['music','sfx'].map(k=>`<div class="row"><div class="info"><div class="nm">${k==='music'?'背景音樂':'音效'}</div></div><button class="pbtn${SND[k]?'':' no'}" data-k="${k}">${SND[k]?'開':'關'}</button></div>`).join('');
+}
+$('sndBtn').addEventListener('click',()=>{ renderSnd(); openModal('sndModal'); });
+$('sndList').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b) return; SND[b.dataset.k]=!SND[b.dataset.k]; saveSnd(); ac(); applySnd(); renderSnd(); SFX.tap(); });
+// 瀏覽器要先碰一下螢幕才能出聲音
+['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ if(!ac()) return; if(AC.state!=='running') AC.resume().then(bgmStart).catch(()=>{}); else bgmStart(); },true));
+document.addEventListener('click',e=>{ if(e.target.closest('button')&&!e.target.closest('#shopBody [data-a],#sndList,#tankList .rel')) SFX.tap(); });
+document.addEventListener('visibilitychange',()=>{ if(!AC) return; if(document.hidden) AC.suspend().catch(()=>{}); else AC.resume().catch(()=>{}); });
+(function tryAuto(){ try{ if(ac()) AC.resume().then(()=>{ if(AC.state==='running') bgmStart(); }).catch(()=>{}); }catch(e){} })();
+applySnd();
 
 /* ================= 啟動 ================= */
 let backMsg=null, offlineLv=null;
