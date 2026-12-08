@@ -252,7 +252,7 @@
   <h1>療癒水族箱</h1>
   <p>養一缸慢慢長大的小魚</p>
   <button class="mbtn" id="startBtn">開始養魚</button>
-  <div id="ver">v2026.12.08 08:12</div>
+  <div id="ver">v2026.12.08 08:26</div>
 </div>
 
 <!-- shop -->
@@ -422,7 +422,12 @@ const MAX_LV=100;
 function xpNeed(l){ return Math.round(300+60*l+4*l*l); }
 let XP_TOTAL=0; for(let l=1;l<MAX_LV;l++) XP_TOTAL+=xpNeed(l);
 function lvInfo(xp){ let l=1,x=xp; while(l<MAX_LV&&x>=xpNeed(l)){ x-=xpNeed(l); l++; } return {lv:l,cur:x,need:l<MAX_LV?xpNeed(l):0}; }
-function tankCap(lv){ return 6+2*lv; }
+// 魚缸容量：每解鎖一種新魚 +2；最後一種魚解鎖後，每升一級 +2
+function tankCap(lv){
+  let n=0, last=0;
+  for(const k in SP){ if(SP[k].lv<=lv) n++; last=Math.max(last,SP[k].lv); }
+  return 4+2*n+(lv>last?2*(lv-last):0);
+}
 let worldN=null;
 function worldW(){ const n=worldN!=null?worldN:fishes.length; return Math.max(WORLD_W, 400+Math.ceil(n/10)*10*32); }
 function fitWorld(){ const w=Math.max(W,worldW()); if(w!==WW) resize(); }
