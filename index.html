@@ -155,6 +155,7 @@
   }
   #title p{color:#8f7fb5;margin:8px 0 26px;letter-spacing:2px;font-size:15px}
   #title .mbtn{width:200px}
+  #ver{margin-top:12px;font-size:11px;color:#a998c8;letter-spacing:1px}
 
   /* king */
   #kingCv{width:240px;height:150px;display:block;margin:0 auto}
@@ -251,6 +252,7 @@
   <h1>療癒水族箱</h1>
   <p>養一缸慢慢長大的小魚</p>
   <button class="mbtn" id="startBtn">開始養魚</button>
+  <div id="ver">v2026.12.08 08:12</div>
 </div>
 
 <!-- shop -->
@@ -364,10 +366,10 @@ const XP_T=[0,8,24,55];
 const HUNGER_RATE=.7;
 
 const FEED=[
-  {name:'小魚飼料',price:1, h:25, xp:1, pxp:1},
-  {name:'營養顆粒',price:4, h:40, xp:3, pxp:1},
-  {name:'鮮蝦仁',  price:10,h:60, xp:8, pxp:2},
-  {name:'星光珍珠',price:30,h:100,xp:25,pxp:4},
+  {name:'小魚飼料',price:2, h:25, xp:1, pxp:1},
+  {name:'營養顆粒',price:8, h:40, xp:3, pxp:1},
+  {name:'鮮蝦仁',  price:20,h:60, xp:8, pxp:2},
+  {name:'星光珍珠',price:60,h:100,xp:25,pxp:4},
 ];
 const FEED_LV=[1,6,18,35];
 
@@ -407,6 +409,10 @@ const SP_ORDER=Object.keys(SP);
 
 // 掉錢頻率降為三分之一，每枚錢幣價值變三倍（每分鐘收入不變）
 for(const k in SP){ SP[k].iv*=3; SP[k].drop=SP[k].drop.map(v=>v*3); }
+// 物價：魚的價格約等於成魚 PAY 分鐘的收入（前期短、後期長），同一種魚每多養一隻貴 25%
+function nice(v){ const m=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-1)); return Math.round(v/m)*m; }
+for(const k in SP){ const s=SP[k], inc=s.drop[3]/s.iv*60, pay=5+35*Math.pow((s.lv-1)/89,.8); s.price=nice(inc*pay); }
+function fishPrice(sp){ const n=fishes.filter(f=>f.sp===sp).length; return nice(SP[sp].price*Math.pow(1.25,n)); }
 const COIN_R={3:8,15:9,60:10,150:10,450:11,1500:13};
 const COIN_XP={3:3,15:3,60:6,150:9,450:15,1500:24};
 const COIN_TIER={3:0,15:1,60:2,150:3,450:4,1500:5};
@@ -416,9 +422,12 @@ const MAX_LV=100;
 function xpNeed(l){ return Math.round(300+60*l+4*l*l); }
 let XP_TOTAL=0; for(let l=1;l<MAX_LV;l++) XP_TOTAL+=xpNeed(l);
 function lvInfo(xp){ let l=1,x=xp; while(l<MAX_LV&&x>=xpNeed(l)){ x-=xpNeed(l); l++; } return {lv:l,cur:x,need:l<MAX_LV?xpNeed(l):0}; }
-function tankCap(lv){ return Math.min(30,8+Math.floor(lv/4)); }
+function tankCap(lv){ return 6+2*lv; }
+let worldN=null;
+function worldW(){ const n=worldN!=null?worldN:fishes.length; return Math.max(WORLD_W, 400+Math.ceil(n/10)*10*32); }
+function fitWorld(){ const w=Math.max(W,worldW()); if(w!==WW) resize(); }
 function shrimpMax(lv){ return lv<6?0:Math.min(6,1+Math.floor((lv-6)/15)); }
-const SHRIMP_COST=[300,800,2000,5000,12000,30000];
+const SHRIMP_COST=[1500,4000,10000,25000,60000,150000];
 const SHRIMP_COL=[['#ff9a9a','#ffc8c4'],['#8fc8ff','#cbe5ff'],['#ffbf70','#ffe2b2'],['#c3a6ff','#e3d6ff'],['#86dcbc','#c8f2e2'],['#ff9fd0','#ffd2ea']];
 const OFF_CAP=24*60;
 
@@ -437,14 +446,14 @@ const DECOR=[
   {id:'heartstone',n:'愛心氣泡石', lv:72, price:18000, b:9,  x:.95,row:1, w:46, h:26},
   {id:'rainbow',   n:'彩虹拱門',   lv:84, price:26000, b:10, x:.5, row:-1,w:200,h:112},
 ];
-const DECOR_BY={}; for(const d of DECOR) DECOR_BY[d.id]=d;
+const DECOR_BY={}; for(const d of DECOR){ DECOR_BY[d.id]=d; d.xpv=5+Math.round(d.price/40); d.price=nice(d.price*8); }
 
 /* ================= 存檔 ================= */
 const SAVE_KEY='rg_aquarium_v1';
 const DEMO=false;
 let S;
 function newSave(){
-  return {money:20,fish:[{id:1,sp:'gold',xp:0,hunger:60}],feeds:[true,false,false,false],sel:0,total:0,kingDone:null,nid:2,xp:0,decor:[],shrimp:[],at:Date.now(),v:2};
+  return {money:150,fish:[{id:1,sp:'gold',xp:0,hunger:60}],feeds:[true,false,false,false],sel:0,total:0,kingDone:null,nid:2,xp:0,decor:[],shrimp:[],at:Date.now(),v:2};
 }
 function demoSave(){
   const s=newSave(), d=new Date();
@@ -520,7 +529,7 @@ function buildScene(){
 function resize(){
   DPR=Math.min(2,window.devicePixelRatio||1);
   W=window.innerWidth; H=window.innerHeight;
-  WW=Math.max(W,WORLD_W); camX=clampCam(camX);
+  WW=Math.max(W,worldW()); camX=clampCam(camX);
   cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
   barTop=$('feedbar').getBoundingClientRect().top;
   topBound=$('top').getBoundingClientRect().bottom+20;
@@ -1247,7 +1256,8 @@ function update(dt){
       if(jelly){ tx=food.x; ty=food.y+f.L*.1; }
       else if(horse){ tx=food.x-f.face*f.L*.27; ty=food.y+f.L*.27; }
       else{ tx=food.x-f.face*f.L*.42; ty=food.y; }
-      spd*=1.9;
+      if(food.y<food.restY) ty+=food.vy*.35;
+      spd=Math.max(spd*3,110);
     }else{
       f.wt-=dt;
       if(f.wt<=0||Math.hypot(f.tx-f.x,f.ty-f.y)<14) newTarget(f);
@@ -1256,9 +1266,9 @@ function update(dt){
     if(sad&&!food&&!(f.joy>0)) spd*=.55;
     if(f.joy>0){ f.joy-=dt; spd*=1.5; if(!food&&Math.random()<dt*1.2) newTarget(f); }
     const dx=tx-f.x, dy=ty-f.y, d=Math.hypot(dx,dy)||1;
-    const want=Math.min(spd,d*1.6);
-    const dvx=dx/d*want, dvy=dy/d*want*(jelly||horse?1:.75);
-    const k=Math.min(1,dt*(food?3:1.8));
+    const want=Math.min(spd,d*(food?5:1.6));
+    const dvx=dx/d*want, dvy=dy/d*want*(jelly||horse||food?1:.75);
+    const k=Math.min(1,dt*(food?5:1.8));
     f.vx+=(dvx-f.vx)*k; f.vy+=(dvy-f.vy)*k;
     if(jelly||horse){ f.vy+=Math.sin(T*2.2+f.ph)*6*dt; }
     f.x+=f.vx*dt; f.y+=f.vy*dt;
@@ -1517,10 +1527,10 @@ function draw(){
   c.beginPath(); c.moveTo(0,H);
   for(let x=0;x<=WW;x+=16) c.lineTo(x,sandTop-26+Math.sin(x*.012+1)*16+Math.sin(x*.031)*6);
   c.lineTo(WW,H); c.closePath(); c.fill();
-  for(const w of scene.farWeeds) drawWeed(w);
+  for(const w of scene.farWeeds) if(w.x>camX-60&&w.x<camX+W+60) drawWeed(w);
   if(S.decor.includes('rainbow')) drawDecorAt(DECOR_BY.rainbow);
   for(const k of scene.coral) drawCoral(k);
-  for(const w of scene.weeds) drawWeed(w);
+  for(const w of scene.weeds) if(w.x>camX-60&&w.x<camX+W+60) drawWeed(w);
   // sand
   const sg=c.createLinearGradient(0,sandTop,0,H);
   sg.addColorStop(0,'#fdeedb'); sg.addColorStop(1,'#f2d9c0');
@@ -1529,9 +1539,9 @@ function draw(){
   for(let x=0;x<=WW;x+=12) c.lineTo(x,sandTop+Math.sin(x*.025)*4+Math.sin(x*.07)*1.5);
   c.lineTo(WW,H); c.closePath(); c.fill();
   const sh=H-sandTop;
-  for(const d of scene.dots){ c.fillStyle=`rgba(210,170,140,${d.a})`; c.fillRect(d.x,sandTop+8+d.y*sh,1.6,1.6); }
+  for(const d of scene.dots){ if(d.x<camX-4||d.x>camX+W+4) continue; c.fillStyle=`rgba(210,170,140,${d.a})`; c.fillRect(d.x,sandTop+8+d.y*sh,1.6,1.6); }
   for(const r of scene.rocks){ c.fillStyle=r.col; c.beginPath(); c.ellipse(r.x,sandTop+8,r.w/2,r.h,0,Math.PI,0); c.fill(); c.fillStyle='rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(r.x-r.w*.15,sandTop+8-r.h*.6,r.w*.15,r.h*.18,0,0,Math.PI*2); c.fill(); }
-  for(const p of scene.pebbles){ c.fillStyle=p.col; c.beginPath(); c.ellipse(p.x,sandTop+12+p.y*Math.min(64,sh-14),p.r,p.r*.7,0,0,Math.PI*2); c.fill(); }
+  for(const p of scene.pebbles){ if(p.x<camX-8||p.x>camX+W+8) continue; c.fillStyle=p.col; c.beginPath(); c.ellipse(p.x,sandTop+12+p.y*Math.min(64,sh-14),p.r,p.r*.7,0,0,Math.PI*2); c.fill(); }
   for(const s of scene.shells) drawShell(s);
   drawBubbler();
   for(const row of [0,1]) for(const d of DECOR) if(d.row===row&&S.decor.includes(d.id)) drawDecorAt(d);
@@ -1542,7 +1552,8 @@ function draw(){
   }
   c.globalAlpha=1;
   // fish (bigger behind)
-  const order=fishes.slice().sort((a,b)=>b.L-a.L);
+  const vx0=camX-160, vx1=camX+W+160;
+  const order=fishes.filter(f=>f.x>vx0&&f.x<vx1).sort((a,b)=>b.L-a.L);
   for(const f of order){
     const s=SP[f.sp], jelly=s.special==='jelly', sad=f.hunger<25&&!(f.joy>0);
     c.save(); c.translate(f.x,f.y);
@@ -1778,7 +1789,7 @@ function renderShop(){
       const s=SP[sp], lk=s.lv>lv, n=fishes.filter(f=>f.sp===sp).length;
       h+=`<div class="scard${sp==='king'?' king':''}${lk?' locked':''}"><img src="${fishImg(sp)}" alt=""><div class="nm">${s.name}</div>
         <div class="own">${lk?'':n?`已經有 ${n} 隻`:(sp==='king'?'養到大魚就會成為國王':'')}</div>
-        ${lk?`<button class="buy no">Lv ${s.lv} 解鎖</button>`:`<button class="buy" data-a="fish" data-v="${sp}" data-p="${s.price}">${COIN_SVG}<span>${fmt(s.price)}</span></button>`}</div>`;
+        ${lk?`<button class="buy no">Lv ${s.lv} 解鎖</button>`:`<button class="buy" data-a="fish" data-v="${sp}" data-p="${fishPrice(sp)}">${COIN_SVG}<span>${fmt(fishPrice(sp))}</span></button>`}</div>`;
     }
     h+='</div>';
   }else if(shopTab==='shrimp'){
@@ -1827,10 +1838,11 @@ function buyFish(sp){
   const s=SP[sp];
   if(s.lv>level()){ toast(`水族箱 Lv ${s.lv} 才能養${s.name}`); return; }
   if(fishes.length>=tankCap(level())){ toast('魚缸滿了，升級水族箱或讓魚去旅行'); return; }
-  if(S.money<s.price){ toast('錢幣還不夠喔'); return; }
-  S.money-=s.price;
+  const price=fishPrice(sp);
+  if(S.money<price){ toast('錢幣還不夠喔'); return; }
+  S.money-=price;
   const f=makeFish({id:S.nid++,sp,xp:0,hunger:70},true);
-  fishes.push(f);
+  fishes.push(f); fitWorld();
   for(let i=0;i<10;i++) bubbles.push({x:f.x+(Math.random()-.5)*30,y:f.y+Math.random()*20,r:2+Math.random()*4,vy:30+Math.random()*30,ph:Math.random()*6});
   burst(f.x,f.y+20,'#ffffff',12);
   gainXp(3+SP_ORDER.indexOf(sp)*2);
@@ -1871,7 +1883,7 @@ function buyDecor(id){
   S.money-=d.price; S.decor.push(id);
   const p=decorPos(d);
   burst(p.x,p.y-d.h/2,'#fff3b0',18); burst(p.x,p.y-d.h/2,'#ffd0e4',10);
-  gainXp(5+Math.round(d.price/40));
+  gainXp(d.xpv);
   save(); refreshTop(); closeModal('shopModal');
   toast(`${d.n}擺好了，美麗度 +${d.b}%`);
 }
@@ -1896,7 +1908,7 @@ function renderTank(){
       if(fishes.length<=1){ toast('至少要留一隻魚在家陪你'); return; }
       if(relArm!==f.id){ relArm=f.id; list.querySelectorAll('.rel').forEach(x=>{x.classList.remove('armed');x.textContent='去旅行';}); rb.classList.add('armed'); rb.textContent='再按一次'; return; }
       relArm=null;
-      fishes=fishes.filter(x=>x!==f);
+      fishes=fishes.filter(x=>x!==f); fitWorld();
       burst(f.x,f.y,'#ffffff',10);
       save(); refreshTop(); renderTank();
       toast(`${s.name}出發去旅行了，一路順風`);
@@ -2029,7 +2041,7 @@ $('startBtn').addEventListener('click',()=>{
 let backMsg=null, offlineLv=null;
 function init(){
   buildFeedBar();
-  resize();
+  worldN=S.fish.length; resize(); worldN=null;
   camX=clampCam((WW-W)/2);
   const now=Date.now(), away=Math.max(0,now-(S.at||now));
   // 離開期間：魚會慢慢餓，但不會太餓
@@ -2048,7 +2060,7 @@ function init(){
       const v=s.drop[stageOf(d)], n=mins*60/(s.iv/bm)*fac;
       money+=n*v; xp+=n*(COIN_XP[v]||1);
     }
-    money=Math.floor(money); xp=Math.floor(xp*.08);
+    money=Math.floor(money*.5); xp=Math.floor(xp*.08);
     if(money>0){
       S.money+=money; S.total+=money;
       const a=level(); S.xp=Math.min(XP_TOTAL,(S.xp||0)+xp); const b=level();
