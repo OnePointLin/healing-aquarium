@@ -222,6 +222,17 @@
   .seal{position:absolute;right:16px;top:312px;width:62px;height:62px;border-radius:50%;border:3px solid #e0708e;color:#e0708e;font-weight:bold;font-size:12px;line-height:1.25;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);opacity:.85;letter-spacing:1px;background:rgba(255,253,251,.6)}
   .seal:before{content:'';position:absolute;inset:4px;border:1.5px solid #e0708e;border-radius:50%}
   .certc .mbtn{margin-top:16px}
+  .rsbtn{display:block;width:100%;margin-top:14px;padding:9px 0;border-radius:999px;font-size:13.5px;font-weight:bold;letter-spacing:1px;color:#c07a92;background:#fff;border:2px dashed #ecc6d4}
+  .rslist{background:#fff;border:2.5px solid var(--line);border-radius:16px;padding:8px 12px;font-size:13.5px;line-height:1.9;color:var(--ink);margin-bottom:4px}
+  .rslist b{float:right;color:#d06f92}
+  .rsnext{display:block;width:100%;margin-top:12px;padding:8px 0;font-size:13px;color:#c07a92;text-decoration:underline;letter-spacing:1px}
+  .rsnext:disabled{color:#c8bcd8;text-decoration:none}
+  .rsin{display:block;width:100%;height:44px;border-radius:14px;border:2.5px solid var(--line);text-align:center;font:inherit;font-size:17px;letter-spacing:4px;color:var(--ink);background:#fff;outline:none;-webkit-user-select:text;user-select:text}
+  .rsin:focus{border-color:#f08fb0}
+  .rshold{position:relative;display:block;width:100%;height:46px;margin-top:10px;border-radius:999px;overflow:hidden;background:#e9a0b6;color:#fff;font-weight:bold;font-size:15px;letter-spacing:1px;touch-action:none}
+  .rshold i{position:absolute;left:0;top:0;bottom:0;width:0;background:#d06f92}
+  .rshold span{position:relative}
+  .rshold:disabled{background:#e6dfee;color:#a99bbd}
 </style>
 <script data-goatcounter="https://onepoint.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -255,7 +266,7 @@
   <h1>療癒水族箱</h1>
   <p>養一缸慢慢長大的小魚</p>
   <button class="mbtn" id="startBtn">開始養魚</button>
-  <div id="ver">v2026.12.10 08:45</div>
+  <div id="ver">v2026.12.10 11:53</div>
 </div>
 
 <!-- shop -->
@@ -291,7 +302,7 @@
 <!-- welcome back -->
 <div class="modal" id="backModal">
   <div class="panel" style="max-width:330px">
-    <h3>歡迎回來</h3>
+    <h3 id="backT">歡迎回來</h3>
     <div class="desc" id="backD" style="margin-bottom:4px"></div>
     <div class="btnrow"><button class="mbtn" data-close>收下</button></div>
   </div>
@@ -300,9 +311,41 @@
 <!-- sound -->
 <div class="modal" id="sndModal">
   <div class="panel" style="max-width:300px">
-    <h3>聲音</h3>
+    <h3>設定</h3>
     <div id="sndList" style="margin-top:10px"></div>
+    <button class="rsbtn" id="rsOpen">重新開始遊戲</button>
     <div class="btnrow"><button class="mbtn ghost" data-close>關閉</button></div>
+  </div>
+</div>
+
+<!-- restart 1 -->
+<div class="modal" id="rs1Modal">
+  <div class="panel" style="max-width:320px">
+    <h3>要重新開始嗎？</h3>
+    <div class="desc">重新開始後，下面這些都會<b style="color:#d06f92">全部消失</b>，而且<b style="color:#d06f92">不能復原</b></div>
+    <div class="rslist" id="rsList"></div>
+    <div class="btnrow"><button class="mbtn" data-close>不要，繼續養魚</button></div>
+    <button class="rsnext" id="rsNext" disabled></button>
+  </div>
+</div>
+<!-- restart 2 -->
+<div class="modal" id="rs2Modal">
+  <div class="panel" style="max-width:320px">
+    <h3>最後確認</h3>
+    <div class="desc">請輸入「<b>重新開始</b>」四個字<br>再按住下面的按鈕 3 秒</div>
+    <input id="rsInput" class="rsin" maxlength="8" autocomplete="off" placeholder="重新開始">
+    <button class="rshold" id="rsHold" disabled><i></i><span>按住 3 秒重新開始</span></button>
+    <div class="btnrow"><button class="mbtn" data-close>不要，繼續養魚</button></div>
+  </div>
+</div>
+
+<!-- free -->
+<div class="modal" id="freeModal">
+  <div class="panel" style="max-width:330px">
+    <h3>水族箱完成了</h3>
+    <div class="lvbig">∞</div>
+    <div class="desc">所有魚種都養成大魚、所有東西都買齊了<br>從現在起錢幣無限<br>魚缸裡的魚可以隨意換、隨意養</div>
+    <div class="btnrow"><button class="mbtn" data-close>領取證書</button></div>
   </div>
 </div>
 
@@ -335,7 +378,7 @@
     <div class="ct">CERTIFICATE</div>
     <h2>水族箱大師證書</h2>
     <canvas id="certCv" width="560" height="300"></canvas>
-    <div class="cb">療癒水族箱已經升到 <b>Lv 100</b><br>是最會照顧魚兒的水族箱主人</div>
+    <div class="cb">升到 <b>Lv 100</b>、<b>31 種魚</b>都養成大魚<br>所有東西都買齊了<br>是最會照顧魚兒的水族箱主人</div>
     <div class="cstats">
       <div><b id="cFish">0</b>魚兒</div>
       <div><b id="cDecor">0</b>裝飾</div>
@@ -387,6 +430,8 @@ const FEED=[
   {name:'星光珍珠',price:60,h:100,xp:25,pxp:4},
 ];
 const FEED_LV=[1,6,18,35];
+// 飼料價格：照「缸裡一隻魚平均每分鐘收入」計算，餵飽魚大約花掉收入的 PRICE.feed
+function feedPrice(i,avg){ const q=[1,1.12,1.25,1.4][i]; return Math.max(FEED[i].price, nice(PRICE.feed*q*avg*FEED[i].h/(HUNGER_RATE*60))); }
 
 const SP={
   gold:     {name:'小金魚',  price:15,   lv:1,  size:48, hr:.62, shape:'tear', body:['#ffb070','#ff8a4c'], belly:'#ffe0b8', fin:'#ffa275', tail:'double', dorsal:.9, speed:38, drop:[1,1,5,5], iv:12, xp:1},
@@ -424,9 +469,18 @@ const SP_ORDER=Object.keys(SP);
 
 // 掉錢頻率降為三分之一，每枚錢幣價值變三倍（每分鐘收入不變）
 for(const k in SP){ SP[k].iv*=3; SP[k].drop=SP[k].drop.map(v=>v*3); }
-// 物價：魚的價格約等於成魚 PAY 分鐘的收入（前期短、後期長），同一種魚每多養一隻貴 25%
+// ===== 物價（v3）=====
+// 升級免費。錢的出口：飼料（持續花費，約吃掉一半收入）＋魚／裝飾／蝦子（價格跟著整缸收入成長）
+const PRICE={fish:[2,34], decor:[14,70], shrimp:24, feed:.45, statue:3.2};
+// 單隻成魚每分鐘收入
+function spRate(k){ const s=SP[k]; return s.drop[3]/s.iv*60; }
+// 某等級時一隻魚平均每分鐘收入（已解鎖魚種平均，打七折：幼魚、餓肚子會少賺）
+function perFish(lv){ let t=0,n=0; for(const k in SP) if(SP[k].lv<=lv){ t+=spRate(k); n++; } return t/Math.max(1,n)*.7; }
+// 某等級時整缸每分鐘大約收入
+function tankInc(lv){ return perFish(lv)*tankCap(lv); }
+function payAt(lv,a){ return a[0]+(a[1]-a[0])*Math.pow(Math.max(0,lv-1)/89,.8); }
 function nice(v){ const m=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-1)); return Math.round(v/m)*m; }
-for(const k in SP){ const s=SP[k], inc=s.drop[3]/s.iv*60, pay=5+35*Math.pow((s.lv-1)/89,.8); s.price=nice(inc*pay); }
+for(const k in SP){ const s=SP[k]; s.price=nice(Math.max(spRate(k)*5, tankInc(s.lv)*payAt(s.lv,PRICE.fish))); }
 function fishPrice(sp){ const n=fishes.filter(f=>f.sp===sp).length; return nice(SP[sp].price*Math.pow(1.25,n)); }
 const COIN_R={3:8,15:9,60:10,150:10,450:11,1500:13};
 const COIN_XP={3:3,15:3,60:6,150:9,450:15,1500:24};
@@ -447,9 +501,10 @@ let worldN=null;
 function worldW(){ const n=worldN!=null?worldN:fishes.length; return Math.max(WORLD_W, 400+Math.ceil(n/10)*10*32); }
 function fitWorld(){ const w=Math.max(W,worldW()); if(w!==WW) resize(); }
 function shrimpMax(lv){ return lv<6?0:Math.min(6,1+Math.floor((lv-6)/15)); }
-const SHRIMP_COST=[1500,4000,10000,25000,60000,150000];
+const SHRIMP_LV=[6,21,36,51,66,81];
+const SHRIMP_COST=SHRIMP_LV.map(l=>nice(tankInc(l)*PRICE.shrimp));
 const SHRIMP_COL=[['#ff9a9a','#ffc8c4'],['#8fc8ff','#cbe5ff'],['#ffbf70','#ffe2b2'],['#c3a6ff','#e3d6ff'],['#86dcbc','#c8f2e2'],['#ff9fd0','#ffd2ea']];
-const OFF_CAP=24*60;
+const OFF_CAP=12*60;
 
 /* ================= 裝飾 ================= */
 const DECOR=[
@@ -465,15 +520,18 @@ const DECOR=[
   {id:'moonlamp',  n:'月亮燈',     lv:62, price:13000, b:8,  x:.58,row:0, w:44, h:112},
   {id:'heartstone',n:'愛心氣泡石', lv:72, price:18000, b:9,  x:.95,row:1, w:46, h:26},
   {id:'rainbow',   n:'彩虹拱門',   lv:84, price:26000, b:10, x:.5, row:-1,w:200,h:112},
+  {id:'statue',    n:'巨大美人魚雕像', lv:1, price:30000, b:12, x:.38,row:-1,w:130,h:210, big:true},
 ];
-const DECOR_BY={}; for(const d of DECOR){ DECOR_BY[d.id]=d; d.xpv=5+Math.round(d.price/40); d.price=nice(d.price*8); }
+const DECOR_BY={}; for(const d of DECOR){ DECOR_BY[d.id]=d; d.xpv=5+Math.round(d.price/40); d.price=nice(d.big?tankInc(95)*PRICE.decor[1]*PRICE.statue:tankInc(d.lv)*payAt(d.lv,PRICE.decor)); }
 
 /* ================= 存檔 ================= */
-const SAVE_KEY='rg_aquarium_v1';
+const SAVE_KEY='rg_aquarium_v3';
+const OLD_KEYS=['rg_aquarium_v1'];
+const GIFT_MONEY=5000, GIFT_LV=2;
 const DEMO=false;
 let S;
 function newSave(){
-  return {money:150,fish:[{id:1,sp:'gold',xp:0,hunger:60}],feeds:[true,false,false,false],sel:0,total:0,kingDone:null,nid:2,xp:0,decor:[],shrimp:[],at:Date.now(),v:2};
+  return {money:150,fish:[{id:1,sp:'gold',xp:0,hunger:60}],feeds:[true,false,false,false],sel:0,total:0,kingDone:null,nid:2,xp:0,decor:[],shrimp:[],grown:{},free:false,at:Date.now(),v:3};
 }
 function demoSave(){
   const s=newSave(), d=new Date();
@@ -492,6 +550,15 @@ function load(){
   return null;
 }
 const loaded=load();
+// 舊版本的玩家：讀舊存檔的等級，用來送謝禮（舊存檔不會再被使用）
+function oldLevel(){
+  let best=0;
+  for(const k of OLD_KEYS){ try{ const d=JSON.parse(localStorage.getItem(k)); if(d) best=Math.max(best,d.lv||lvInfo(d.xp||0).lv); }catch(e){} }
+  return best;
+}
+const GIFT_KEY='rg_aquarium_gifted';
+let giftDone=false; try{ if(loaded&&loaded.gift) localStorage.setItem(GIFT_KEY,'1'); giftDone=!!localStorage.getItem(GIFT_KEY); }catch(e){}
+const giftLv=loaded||DEMO||giftDone?0:oldLevel();
 S=loaded||(DEMO?demoSave():newSave());
 const isReturning=!!loaded;
 if(S.xp==null) S.xp=0;
@@ -500,11 +567,35 @@ if(!Array.isArray(S.decorBag)) S.decorBag=[];
 if(!Array.isArray(S.shrimp)) S.shrimp=[];
 if(!Array.isArray(S.feeds)) S.feeds=[true,false,false,false];
 S.fish=S.fish.filter(f=>SP[f.sp]);
-S.v=2;
+if(!S.grown||typeof S.grown!=='object') S.grown={};
+S.v=3;
+let giftMsg=null;
+if(giftLv>=GIFT_LV){
+  S.money+=GIFT_MONEY; S.decor.push('statue'); S.gift=giftLv;
+  try{ localStorage.setItem(GIFT_KEY,'1'); }catch(e){}
+  giftMsg=`謝謝你一直陪著小魚們<br>這次水族箱重新開張，舊的進度會重新開始<br>你之前養到了 <b>Lv ${giftLv}</b><br>送你 <b>巨大美人魚雕像</b> 和 <b>${fmt(GIFT_MONEY)}</b> 錢幣`;
+}
 const level=()=>lvInfo(S.xp||0).lv;
+// 付錢（無限模式時不用錢）
+function canPay(n){ return S.free||S.money>=n; }
+function pay(n){ if(S.free) return true; if(S.money<n) return false; S.money-=n; return true; }
+function moneyTxt(){ return S.free?'∞':fmt(S.money); }
+function grownCount(){ return SP_ORDER.filter(k=>S.grown[k]).length; }
+// 完成條件：Lv100、所有魚種都養到大魚過、所有裝飾、蝦子都買齊
+function allDone(){
+  return level()>=MAX_LV && grownCount()>=SP_ORDER.length
+    && DECOR.every(d=>S.decor.includes(d.id)||S.decorBag.includes(d.id))
+    && S.shrimp.length>=SHRIMP_COST.length;
+}
+function checkFree(){
+  if(S.free||DEMO||!allDone()) return;
+  S.free=true; S.certAt=S.certAt||Date.now(); save();
+  setTimeout(()=>{ openModal('freeModal'); SFX.king(); refreshTop(); refreshFeeds(); },900);
+}
 function beauty(){ let b=0; for(const id of S.decor){ if(DECOR_BY[id]) b+=DECOR_BY[id].b; } return b; }
+let resetting=false;
 function save(){
-  if(DEMO) return;
+  if(DEMO||resetting) return;
   S.at=Date.now();
   S.fish=fishes.map(f=>({id:f.id,sp:f.sp,xp:Math.round(f.xp*10)/10,hunger:Math.round(f.hunger)}));
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}
@@ -1243,6 +1334,53 @@ function drawDecor(g,id,t){
       heartPath(g,0,-9,6); g.fillStyle='#ff9fbf'; g.fill();
       break;
     }
+    case 'statue':{
+      // 石台
+      g.fillStyle='rgba(120,90,140,.16)'; g.beginPath(); g.ellipse(0,2,66,8,0,0,PI2); g.fill();
+      g.fillStyle='#cfc4e2'; g.beginPath(); g.moveTo(-60,0); g.quadraticCurveTo(-64,-30,-34,-44); g.quadraticCurveTo(0,-58,34,-46); g.quadraticCurveTo(66,-30,60,0); g.closePath(); g.fill();
+      g.fillStyle='#ddd4ee'; g.beginPath(); g.ellipse(-18,-36,22,8,-.15,0,PI2); g.fill(); g.beginPath(); g.ellipse(26,-30,16,6,.2,0,PI2); g.fill();
+      g.fillStyle='#a9dca2'; for(const p of [[-52,-14,6],[-44,-26,5],[50,-12,6],[44,-24,4]]){ g.beginPath(); g.arc(p[0],p[1],p[2],0,PI2); g.fill(); }
+      g.fillStyle='#ffc6d6'; g.beginPath(); g.ellipse(-30,-6,8,5,0,Math.PI,0); g.fill();
+      const st=g.createLinearGradient(-40,-200,40,-40); st.addColorStop(0,'#fffaff'); st.addColorStop(.55,'#efe6f8'); st.addColorStop(1,'#d8cbec');
+      // 尾巴（坐在石頭上，往右彎起來）
+      g.fillStyle=st;
+      g.beginPath(); g.moveTo(-26,-96); g.bezierCurveTo(-34,-64,-14,-46,18,-48); g.bezierCurveTo(40,-50,50,-62,52,-78);
+      g.lineTo(44,-80); g.bezierCurveTo(40,-66,26,-62,14,-64); g.bezierCurveTo(-4,-66,-8,-80,4,-98); g.closePath(); g.fill();
+      g.strokeStyle='rgba(200,180,225,.8)'; g.lineWidth=1.6;
+      for(let i=0;i<4;i++){ g.beginPath(); g.arc(-12+i*13,-62+(i>1?-(i-1)*3:0),6,Math.PI*.6,Math.PI*1.4); g.stroke(); }
+      // 尾鰭
+      g.save(); g.translate(48,-80);
+      g.fillStyle='#f3ecfa'; g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(4,-26,-14,-34); g.quadraticCurveTo(0,-18,2,-6); g.quadraticCurveTo(10,-26,30,-28); g.quadraticCurveTo(18,-12,0,0); g.fill();
+      g.strokeStyle='rgba(200,180,225,.8)'; g.lineWidth=1.2; for(const a of [[-8,-24],[2,-20],[16,-22]]){ g.beginPath(); g.moveTo(1,-3); g.lineTo(a[0],a[1]); g.stroke(); }
+      g.restore();
+      // 長髮（後面）
+      g.fillStyle='#e6dcf4';
+      g.beginPath(); g.moveTo(-30,-170); g.bezierCurveTo(-56,-150,-50,-112,-40,-96); g.bezierCurveTo(-34,-86,-24,-92,-22,-104); g.bezierCurveTo(-28,-128,-14,-150,-6,-164); g.closePath(); g.fill();
+      // 身體
+      g.fillStyle=st; g.beginPath(); g.moveTo(-26,-96); g.bezierCurveTo(-30,-118,-26,-140,-14,-146); g.lineTo(2,-146); g.bezierCurveTo(10,-136,10,-112,4,-98); g.closePath(); g.fill();
+      g.fillStyle='#f6dbe8'; rr(g,-24,-136,26,14,7); g.fill();
+      // 舉起的手和珍珠
+      g.strokeStyle='#f1e9f8'; g.lineWidth=7; g.lineCap='round';
+      g.beginPath(); g.moveTo(-2,-140); g.quadraticCurveTo(18,-160,16,-186); g.stroke();
+      g.beginPath(); g.moveTo(-22,-134); g.quadraticCurveTo(-30,-118,-18,-108); g.stroke();
+      const pp=1+Math.sin(t*2)*.1;
+      const gl=g.createRadialGradient(16,-198,2,16,-198,30*pp); gl.addColorStop(0,'rgba(255,235,248,.85)'); gl.addColorStop(1,'rgba(255,235,248,0)');
+      g.fillStyle=gl; g.beginPath(); g.arc(16,-198,30*pp,0,PI2); g.fill();
+      const pg=g.createRadialGradient(13,-201,1,16,-198,9); pg.addColorStop(0,'#fff'); pg.addColorStop(.6,'#ffe4f1'); pg.addColorStop(1,'#d9c4ff');
+      g.fillStyle=pg; g.beginPath(); g.arc(16,-198,9,0,PI2); g.fill();
+      // 頭
+      g.fillStyle='#f6f0fb'; g.beginPath(); g.arc(-12,-164,17,0,PI2); g.fill();
+      g.fillStyle='#e6dcf4'; g.beginPath(); g.arc(-12,-168,18,Math.PI*1.05,Math.PI*1.95); g.quadraticCurveTo(-4,-170,-12,-176); g.quadraticCurveTo(-20,-170,-29,-166); g.closePath(); g.fill();
+      g.fillStyle='#fff3c4'; for(const k of [-1,0,1]){ g.beginPath(); g.arc(-12+k*7,-184-(k?0:2),2.6,0,PI2); g.fill(); }
+      // 閉眼微笑
+      g.strokeStyle='#b8a4d4'; g.lineWidth=1.5;
+      g.beginPath(); g.arc(-18,-162,3,Math.PI*.15,Math.PI*.85); g.stroke();
+      g.beginPath(); g.arc(-6,-162,3,Math.PI*.15,Math.PI*.85); g.stroke();
+      g.beginPath(); g.arc(-12,-156,3,Math.PI*.2,Math.PI*.8); g.stroke();
+      g.fillStyle='rgba(255,170,195,.45)'; g.beginPath(); g.ellipse(-22,-156,3.5,2,0,0,PI2); g.ellipse(-2,-156,3.5,2,0,0,PI2); g.fill();
+      const tw=(Math.sin(t*2.4)+1)/2; sparkle(g,34,-206,2+tw*4,'#fff'); sparkle(g,-2,-212,1+(1-tw)*3,'#fff'); sparkle(g,-44,-120,1+tw*2.5,'#fff');
+      break;
+    }
     case 'rainbow':{
       const cols=['#ffb3c9','#ffd2a0','#fff0a0','#bff0c8','#b4dcff','#d4c0ff'];
       g.globalAlpha=.75; g.lineCap='butt';
@@ -1361,6 +1499,7 @@ function eat(f,p,mx,my){
     f.stage=st;
     burst(f.x,f.y,'#fff6c8',16);
     toast(`${SP[f.sp].name}長成${STAGE_NAME[st]}了`); SFX.grow();
+    if(st===3&&!S.grown[f.sp]){ S.grown[f.sp]=1; save(); checkFree(); }
     gainXp(5*(SP_ORDER.indexOf(f.sp)+1));
     if(f.sp==='king'&&st===3&&!S.kingDone){
       const d=new Date();
@@ -1548,7 +1687,7 @@ function draw(){
   for(let x=0;x<=WW;x+=16) c.lineTo(x,sandTop-26+Math.sin(x*.012+1)*16+Math.sin(x*.031)*6);
   c.lineTo(WW,H); c.closePath(); c.fill();
   for(const w of scene.farWeeds) if(w.x>camX-60&&w.x<camX+W+60) drawWeed(w);
-  if(S.decor.includes('rainbow')) drawDecorAt(DECOR_BY.rainbow);
+  for(const d of DECOR) if(d.row<0&&S.decor.includes(d.id)) drawDecorAt(d);
   for(const k of scene.coral) drawCoral(k);
   for(const w of scene.weeds) if(w.x>camX-60&&w.x<camX+W+60) drawWeed(w);
   // sand
@@ -1697,8 +1836,8 @@ cv.addEventListener('wheel',e=>{ if(e.ctrlKey||!running) return; e.preventDefaul
 function dropFood(x,y){
   if(pellets.length>=40){ toast('水裡的飼料夠多了'); return; }
   const fd=FEED[S.sel];
-  if(S.money<fd.price){ SFX.no(); toast('錢幣不夠，撿撿地上的錢幣吧'); return; }
-  S.money-=fd.price; refreshTop(); SFX.drop();
+  if(!pay(feedCost(S.sel))){ SFX.no(); toast('錢幣不夠，撿撿地上的錢幣吧'); return; }
+  refreshTop(); SFX.drop();
   pellets.push({x,y,tier:S.sel,vy:22+S.sel*3,restY:floorY-3-Math.random()*7,life:0,ph:Math.random()*6});
   parts.push({type:'ring',x,y,vx:0,vy:0,life:0,max:.45});
 }
@@ -1714,9 +1853,16 @@ function fmtAway(ms){
   if(h<48) return `${h} 小時${m%60?` ${m%60} 分`:''}`;
   return `${Math.floor(h/24)} 天`;
 }
+function feedCost(i){
+  if(S.free) return 0;
+  let t=0; const bm=1+beauty()/100;
+  for(const f of fishes){ const s=SP[f.sp]; t+=s.drop[f.stage]/(s.iv/bm)*60; }
+  return feedPrice(i,fishes.length?t/fishes.length:0);
+}
 function feedOpen(i){ return !!S.feeds[i]||level()>=FEED_LV[i]; }
 function refreshTop(){
-  $('money').textContent=fmt(S.money);
+  $('money').textContent=moneyTxt();
+  if($('feedbar').children.length) refreshFeeds();
   $('cnt').textContent=`${fishes.length}/${tankCap(level())}`;
   refreshShopState();
 }
@@ -1743,7 +1889,7 @@ function refreshFeeds(){
     const fd=FEED[i], open=feedOpen(i);
     b.classList.toggle('locked',!open);
     b.classList.toggle('on',S.sel===i);
-    b.querySelector('span').textContent=open?`$${fd.price}`:`Lv ${FEED_LV[i]}`;
+    b.querySelector('span').textContent=open?(S.free?'免費':`$${fmt(feedCost(i))}`):`Lv ${FEED_LV[i]}`;
   });
 }
 
@@ -1783,7 +1929,7 @@ const pelletImg=i=>cacheImg('p_'+i,150,104,g=>{ g.translate(75,52); g.scale(5,5)
 const shrimpImg=c=>cacheImg('s_'+c,160,120,g=>{ g.translate(82,94); g.scale(2.5,2.5); drawShrimp(g,0,0,1,1.2,c,false); });
 function decorImg(id){
   const d=DECOR_BY[id];
-  return cacheImg('d_'+id,200,150,g=>{ const s=Math.min(2.4,184/(d.w+12),132/(d.h+12)); g.translate(100,d.id==='rainbow'?128:142); g.scale(s,s); drawDecor(g,id,1.6); });
+  return cacheImg('d_'+id,200,150,g=>{ const s=Math.min(2.4,184/(d.w+12),132/(d.h+12)); g.translate(100,d.id==='rainbow'?128:146); g.scale(s,s); drawDecor(g,id,1.6); });
 }
 
 function openModal(id){ $(id).classList.add('on'); }
@@ -1808,8 +1954,8 @@ function renderShop(){
     for(const sp of SP_ORDER){
       const s=SP[sp], lk=s.lv>lv, n=fishes.filter(f=>f.sp===sp).length;
       h+=`<div class="scard${sp==='king'?' king':''}${lk?' locked':''}"><img src="${fishImg(sp)}" alt=""><div class="nm">${s.name}</div>
-        <div class="own">${lk?'':n?`已經有 ${n} 隻`:(sp==='king'?'養到大魚就會成為國王':'')}</div>
-        ${lk?`<button class="buy no">Lv ${s.lv} 解鎖</button>`:`<button class="buy" data-a="fish" data-v="${sp}" data-p="${fishPrice(sp)}">${COIN_SVG}<span>${fmt(fishPrice(sp))}</span></button>`}</div>`;
+        <div class="own">${lk?'':(S.grown[sp]?'<b style="color:#5aa79e">已養成</b>　':'')+(n?`有 ${n} 隻`:(sp==='king'&&!S.grown[sp]?'養到大魚就會成為國王':''))}</div>
+        ${lk?`<button class="buy no">Lv ${s.lv} 解鎖</button>`:`<button class="buy" data-a="fish" data-v="${sp}" data-p="${fishPrice(sp)}">${S.free?'<span>免費</span>':`${COIN_SVG}<span>${fmt(fishPrice(sp))}</span>`}</button>`}</div>`;
     }
     h+='</div>';
   }else if(shopTab==='shrimp'){
@@ -1819,14 +1965,14 @@ function renderShop(){
     if(!max) h+=`<button class="buy no">Lv 6 解鎖</button>`;
     else if(n>=SHRIMP_COST.length) h+=`<button class="buy no">已經養滿了</button>`;
     else if(n>=max) h+=`<button class="buy no">Lv ${nextShrimpLv()} 可以再養</button>`;
-    else h+=`<button class="buy" data-a="shrimp" data-p="${SHRIMP_COST[n]}">${COIN_SVG}<span>${fmt(SHRIMP_COST[n])}</span></button>`;
+    else h+=`<button class="buy" data-a="shrimp" data-p="${SHRIMP_COST[n]}">${S.free?'<span>免費</span>':`${COIN_SVG}<span>${fmt(SHRIMP_COST[n])}</span>`}</button>`;
     h+='</div>';
   }else{
     h+='<div class="list">';
     for(const d of DECOR){
       const own=S.decor.includes(d.id), bag=S.decorBag.includes(d.id), lk=d.lv>lv;
-      h+=`<div class="row${lk?' locked':''}"><img class="dimg" src="${decorImg(d.id)}" alt=""><div class="info"><div class="nm">${d.n}</div><div class="dt">美麗度 +${d.b}%</div></div>
-        ${own?`<button class="rel" data-a="store" data-v="${d.id}">收起來</button>`:bag?`<button class="pbtn" data-a="place" data-v="${d.id}">擺出來</button>`:lk?`<button class="rel">Lv ${d.lv}</button>`:`<button class="pbtn" data-a="decor" data-v="${d.id}" data-p="${d.price}">${COIN_SVG}<span>${fmt(d.price)}</span></button>`}</div>`;
+      h+=`<div class="row${lk?' locked':''}"><img class="dimg" src="${decorImg(d.id)}" alt=""><div class="info"><div class="nm">${d.n}</div><div class="dt">美麗度 +${d.b}%${d.big?'<br>水族箱裡最大的擺飾':''}</div></div>
+        ${own?`<button class="rel" data-a="store" data-v="${d.id}">收起來</button>`:bag?`<button class="pbtn" data-a="place" data-v="${d.id}">擺出來</button>`:lk?`<button class="rel">Lv ${d.lv}</button>`:`<button class="pbtn" data-a="decor" data-v="${d.id}" data-p="${d.price}">${S.free?'<span>免費</span>':`${COIN_SVG}<span>${fmt(d.price)}</span>`}</button>`}</div>`;
     }
     h+='</div>';
   }
@@ -1836,12 +1982,12 @@ function renderShop(){
 function refreshShopState(){
   if(!$('shopModal').classList.contains('on')) return;
   const lv=level(), cap=tankCap(lv);
-  $('shopDesc').innerHTML=shopTab==='fish'?`錢幣 ${fmt(S.money)}　魚缸 ${fishes.length}/${cap}`
-    :shopTab==='shrimp'?`錢幣 ${fmt(S.money)}　蝦子 ${S.shrimp.length}/${shrimpMax(lv)}`
-    :`錢幣 ${fmt(S.money)}　美麗度 +${beauty()}%<br>美麗度越高，魚兒產錢越快`;
+  $('shopDesc').innerHTML=shopTab==='fish'?`錢幣 ${moneyTxt()}　魚缸 ${fishes.length}/${cap}<br>養成圖鑑 ${grownCount()}/${SP_ORDER.length} 種`
+    :shopTab==='shrimp'?`錢幣 ${moneyTxt()}　蝦子 ${S.shrimp.length}/${shrimpMax(lv)}`
+    :`錢幣 ${moneyTxt()}　美麗度 +${beauty()}%<br>美麗度越高，魚兒產錢越快`;
   document.querySelectorAll('#shopBody [data-p]').forEach(b=>{
     const full=b.dataset.a==='fish'&&fishes.length>=cap;
-    b.classList.toggle('no',S.money<+b.dataset.p||full);
+    b.classList.toggle('no',!canPay(+b.dataset.p)||full);
   });
 }
 document.querySelectorAll('#shopModal .tab').forEach(b=>b.addEventListener('click',()=>{ shopTab=b.dataset.tab; renderShop(); $('shopModal').querySelector('.panel').scrollTop=0; }));
@@ -1858,9 +2004,7 @@ function buyFish(sp){
   const s=SP[sp];
   if(s.lv>level()){ toast(`水族箱 Lv ${s.lv} 才能養${s.name}`); return; }
   if(fishes.length>=tankCap(level())){ toast('魚缸滿了，升級水族箱或讓魚去旅行'); return; }
-  const price=fishPrice(sp);
-  if(S.money<price){ SFX.no(); toast('錢幣還不夠喔'); return; }
-  S.money-=price;
+  if(!pay(fishPrice(sp))){ SFX.no(); toast('錢幣還不夠喔'); return; }
   const f=makeFish({id:S.nid++,sp,xp:0,hunger:70},true);
   fishes.push(f); fitWorld();
   for(let i=0;i<10;i++) bubbles.push({x:f.x+(Math.random()-.5)*30,y:f.y+Math.random()*20,r:2+Math.random()*4,vy:30+Math.random()*30,ph:Math.random()*6});
@@ -1873,13 +2017,12 @@ function buyShrimp(){
   const n=S.shrimp.length, max=shrimpMax(level());
   if(n>=max||n>=SHRIMP_COST.length){ toast('現在不能再養蝦子了'); return; }
   const cost=SHRIMP_COST[n];
-  if(S.money<cost){ SFX.no(); toast('錢幣還不夠喔'); return; }
-  S.money-=cost;
+  if(!pay(cost)){ SFX.no(); toast('錢幣還不夠喔'); return; }
   const c=n%SHRIMP_COL.length;
   S.shrimp.push(c); shrimps.push(makeShrimp(c,true));
   gainXp(10+n*5);
   save(); refreshTop(); closeModal('shopModal');
-  toast('小蝦子來幫忙撿錢了'); SFX.buy();
+  toast('小蝦子來幫忙撿錢了'); SFX.buy(); checkFree();
 }
 function storeDecor(id){
   const d=DECOR_BY[id]; if(!d||!S.decor.includes(id)) return;
@@ -1899,19 +2042,19 @@ function buyDecor(id){
   const d=DECOR_BY[id];
   if(!d||S.decor.includes(id)||S.decorBag.includes(id)) return;
   if(d.lv>level()){ toast(`水族箱 Lv ${d.lv} 才能擺${d.n}`); return; }
-  if(S.money<d.price){ SFX.no(); toast('錢幣還不夠喔'); return; }
-  S.money-=d.price; S.decor.push(id);
+  if(!pay(d.price)){ SFX.no(); toast('錢幣還不夠喔'); return; }
+  S.decor.push(id);
   const p=decorPos(d);
   burst(p.x,p.y-d.h/2,'#fff3b0',18); burst(p.x,p.y-d.h/2,'#ffd0e4',10);
   gainXp(d.xpv);
   save(); refreshTop(); closeModal('shopModal');
-  toast(`${d.n}擺好了，美麗度 +${d.b}%`); SFX.buy();
+  toast(`${d.n}擺好了，美麗度 +${d.b}%`); SFX.buy(); checkFree();
 }
 
 /* ================= 魚缸 ================= */
 let relArm=null;
 function renderTank(){
-  $('tankStat').innerHTML=`魚 ${fishes.length}/${tankCap(level())}　蝦子 ${S.shrimp.length} 隻　美麗度 +${beauty()}%<br>累計撿到 ${fmt(S.total)} 錢幣`+(S.kingDone?`<br>大魚王誕生於 ${S.kingDone}`:'');
+  $('tankStat').innerHTML=`魚 ${fishes.length}/${tankCap(level())}　蝦子 ${S.shrimp.length} 隻　美麗度 +${beauty()}%<br>養成圖鑑 ${grownCount()}/${SP_ORDER.length} 種<br>累計撿到 ${fmt(S.total)} 錢幣`+(S.free?'<br>錢幣無限，可以隨意換魚養':'')+(S.kingDone?`<br>大魚王誕生於 ${S.kingDone}`:'');
   const list=$('tankList'); list.innerHTML='';
   fishes.slice().sort((a,b)=>SP_ORDER.indexOf(a.sp)-SP_ORDER.indexOf(b.sp)).forEach(f=>{
     const s=SP[f.sp], st=f.stage;
@@ -1977,18 +2120,19 @@ function levelUp(a,b){
   const u=unlocksBetween(a,b);
   $('lvUnl').innerHTML=u.out.map(([src,n])=>`<div><img src="${src}" alt="">${n}</div>`).join('');
   $('lvUnl').style.display=u.out.length?'flex':'none';
-  if(b>=MAX_LV) u.txt.push('已經是最高等級，獲得水族箱大師證書');
+  if(b>=MAX_LV) u.txt.push('已經是最高等級<br>把 31 種魚都養成大魚、東西都買齊<br>就能拿到水族箱大師證書');
   $('lvTxt').innerHTML=u.txt.join('<br>');
   for(let i=0;i<3;i++) burst(camX+W*(.25+i*.25),H*.35,['#fff3b0','#ffd0e4','#d8ccff'][i],14);
-  if(b>=MAX_LV){ S.certAt=S.certAt||Date.now(); certAfterLv=true; save(); }
-  openModal('lvModal'); refreshTop(); refreshFeeds();
+  openModal('lvModal'); refreshTop(); refreshFeeds(); checkFree();
   if($('shopModal').classList.contains('on')) renderShop();
 }
+$('freeModal').addEventListener('click',()=>{ if(!$('freeModal').classList.contains('on')) setTimeout(openCert,250); });
 $('lvModal').addEventListener('click',()=>{ if(certAfterLv&&!$('lvModal').classList.contains('on')){ certAfterLv=false; setTimeout(openCert,250); } });
 $('lvPill').addEventListener('click',()=>{
   if(!running) return;
   const li=lvInfo(S.xp||0);
-  if(li.lv>=MAX_LV) openCert();
+  if(S.free) openCert();
+  else if(li.lv>=MAX_LV) toast(`已經 Lv 100 了，養成圖鑑 ${grownCount()}/${SP_ORDER.length}，買齊東西就能拿到證書`);
   else toast(`水族箱 Lv ${li.lv}　經驗 ${fmt(li.cur)}/${fmt(li.need)}`);
 });
 function openCert(){
@@ -2053,7 +2197,8 @@ $('startBtn').textContent=isReturning?'繼續養魚':'開始養魚';
 $('startBtn').addEventListener('click',()=>{
   $('title').classList.add('hide');
   running=true;
-  if(backMsg){ $('backD').innerHTML=backMsg; openModal('backModal'); }
+  if(giftMsg){ $('backT').textContent='老玩家的謝禮'; $('backD').innerHTML=giftMsg; openModal('backModal'); giftMsg=null; }
+  else if(backMsg){ $('backD').innerHTML=backMsg; openModal('backModal'); }
   else if(!isReturning) setTimeout(()=>toast('點水裡放飼料，點錢幣撿起來'),600);
 });
 
@@ -2160,6 +2305,49 @@ function renderSnd(){
   $('sndList').innerHTML=['music','sfx'].map(k=>`<div class="row"><div class="info"><div class="nm">${k==='music'?'背景音樂':'音效'}</div></div><button class="pbtn${SND[k]?'':' no'}" data-k="${k}">${SND[k]?'開':'關'}</button></div>`).join('');
 }
 $('sndBtn').addEventListener('click',()=>{ renderSnd(); openModal('sndModal'); });
+/* ===== 重新開始：三道關卡 ===== */
+// 第一關：列出會失去的東西，「下一步」要等 5 秒才能按
+let rsTimer=null;
+$('rsOpen').addEventListener('click',()=>{
+  closeModal('sndModal');
+  $('rsList').innerHTML=`水族箱等級<b>Lv ${level()}</b><br>魚<b>${fishes.length} 隻</b><br>錢幣<b>${moneyTxt()}</b><br>裝飾<b>${S.decor.length+S.decorBag.length} 個</b><br>蝦子<b>${S.shrimp.length} 隻</b><br>養成圖鑑<b>${grownCount()}/${SP_ORDER.length}</b>`+(S.free?'<br>水族箱大師證書<b>會失去</b>':'');
+  const nb=$('rsNext'); let n=5; nb.disabled=true; nb.textContent=`我確定要全部清除（${n}）`;
+  clearInterval(rsTimer);
+  rsTimer=setInterval(()=>{ n--; if(n>0) nb.textContent=`我確定要全部清除（${n}）`; else { clearInterval(rsTimer); nb.disabled=false; nb.textContent='我確定要全部清除'; } },1000);
+  openModal('rs1Modal');
+});
+$('rs1Modal').addEventListener('click',()=>{ if(!$('rs1Modal').classList.contains('on')) clearInterval(rsTimer); });
+// 第二關：輸入「重新開始」；第三關：按住 3 秒
+$('rsNext').addEventListener('click',()=>{
+  if($('rsNext').disabled) return;
+  closeModal('rs1Modal');
+  $('rsInput').value=''; $('rsHold').disabled=true; holdStop();
+  openModal('rs2Modal');
+});
+$('rsInput').addEventListener('input',()=>{ $('rsHold').disabled=$('rsInput').value.trim()!=='重新開始'; });
+let holdT0=0, holdRaf=0;
+function holdStop(){ cancelAnimationFrame(holdRaf); holdRaf=0; $('rsHold').querySelector('i').style.width='0'; }
+function holdTick(){
+  const k=Math.min(1,(performance.now()-holdT0)/3000);
+  $('rsHold').querySelector('i').style.width=(k*100)+'%';
+  if(k>=1){ holdRaf=0; doRestart(); return; }
+  holdRaf=requestAnimationFrame(holdTick);
+}
+$('rsHold').addEventListener('pointerdown',e=>{
+  if($('rsHold').disabled) return;
+  e.preventDefault(); $('rsInput').blur();
+  try{ $('rsHold').setPointerCapture(e.pointerId); }catch(_){}
+  holdT0=performance.now(); holdStop(); holdRaf=requestAnimationFrame(holdTick);
+});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('rsHold').addEventListener(ev,()=>{ if(holdRaf){ holdStop(); toast('要按住 3 秒喔'); } }));
+$('rs2Modal').addEventListener('click',()=>{ if(!$('rs2Modal').classList.contains('on')) holdStop(); });
+function doRestart(){
+  if($('rsInput').value.trim()!=='重新開始') return;
+  resetting=true;
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  closeModal('rs2Modal'); toast('水族箱重新開始了');
+  setTimeout(()=>location.reload(),600);
+}
 $('sndList').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b) return; SND[b.dataset.k]=!SND[b.dataset.k]; saveSnd(); ac(); applySnd(); renderSnd(); SFX.tap(); });
 // 瀏覽器要先碰一下螢幕才能出聲音
 ['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ if(!ac()) return; if(AC.state!=='running') AC.resume().then(bgmStart).catch(()=>{}); else bgmStart(); },true));
@@ -2212,6 +2400,7 @@ function init(){
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+  save();
   if(DEMO){ $('title').classList.add('hide'); running=true; setTimeout(openCert,300); }
 }
 $('backModal').addEventListener('click',()=>{
