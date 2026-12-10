@@ -255,7 +255,7 @@
   <h1>療癒水族箱</h1>
   <p>養一缸慢慢長大的小魚</p>
   <button class="mbtn" id="startBtn">開始養魚</button>
-  <div id="ver">v2026.12.08 19:43</div>
+  <div id="ver">v2026.12.10 08:45</div>
 </div>
 
 <!-- shop -->
@@ -350,6 +350,9 @@
 <div class="toast" id="toast"></div>
 
 <script>
+/* iOS：讓音訊走播放通道，靜音鍵不影響聲音 */
+try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+
 /* ================= 禁止縮放 / 下拉重整 ================= */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{
@@ -2063,6 +2066,7 @@ let AC=null, master=null, musG=null, sfxG=null, verb=null, noiseBuf=null, musTim
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function ac(){
   if(AC) return AC;
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
   const C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
   AC=new C();
   master=AC.createGain(); master.gain.value=.9; master.connect(AC.destination);
